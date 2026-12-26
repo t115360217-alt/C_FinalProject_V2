@@ -22,7 +22,6 @@
 #define ID_COMBO_BAG     110
 #define ID_COMBO_SLOT    111
 
-
 static Player g_player;
 static Inventory g_inv;
 
@@ -64,6 +63,13 @@ static void UpdateUI(void) {
             SetWindowTextA(hBtnEquips[i], "空");
         }
     }
+
+    // 同步刷怪數量下拉選單
+    int range_idx = (g_player.range / 5) - 1;
+    if (range_idx < 0) range_idx = 0;
+    if (range_idx > 19) range_idx = 19;
+    SendMessageA(hComboRange, CB_SETCURSEL, range_idx, 0);
+
     // 更新背包下拉選單
     int prev_sel = (int)SendMessageA(hComboBag, CB_GETCURSEL, 0, 0);
     SendMessageA(hComboBag, CB_RESETCONTENT, 0, 0);
@@ -107,6 +113,7 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
         hLblMoney = CreateWindowA("STATIC", "", WS_VISIBLE | WS_CHILD, 240, 245, 200, 25, hwnd, NULL, NULL, NULL);
         CreateWindowA("BUTTON", "全狀態恢復", WS_VISIBLE | WS_CHILD, 240, 280, 140, 45, hwnd, (HMENU)ID_BTN_HEAL, NULL, NULL);
         CreateWindowA("BUTTON", "START (刷怪)", WS_VISIBLE | WS_CHILD, 390, 280, 120, 45, hwnd, (HMENU)ID_BTN_START, NULL, NULL);
+
         // 刷怪數量下拉選單 (5 ~ 100)
         CreateWindowA("STATIC", "刷怪數量：", WS_VISIBLE | WS_CHILD, 520, 335, 80, 22, hwnd, NULL, NULL, NULL);
         hComboRange = CreateWindowA("COMBOBOX", "",
@@ -114,13 +121,12 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
             600, 332, 90, 200,
             hwnd, (HMENU)ID_COMBO_RANGE, NULL, NULL);
 
-        // 加入 5, 10, 15, ..., 100 選項
         for (int i = 5; i <= 100; i += 5) {
             char num_str[16];
             sprintf(num_str, "%d", i);
             SendMessageA(hComboRange, CB_ADDSTRING, 0, (LPARAM)num_str);
         }
-        SendMessageA(hComboRange, CB_SETCURSEL, 0, 0); // 預設選第 0 項 (5隻)
+        SendMessageA(hComboRange, CB_SETCURSEL, 0, 0);
 
         // 背包下拉選單 + 販賣按鈕
         CreateWindowA("STATIC", "背包：", WS_VISIBLE | WS_CHILD, 20, 340, 50, 22, hwnd, NULL, NULL, NULL);
@@ -179,7 +185,6 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
         }
         else if (id == ID_BTN_FLOOR_DN && g_player.floor < 3) {
             int next_floor = g_player.floor + 1;
-            // 設定每一階的等級門檻 (第2階需 Lv.3，第3階需 Lv.5)
             int req_level = (next_floor == 2) ? 3 : 5;
 
             if (g_player.level >= req_level) {
@@ -218,9 +223,20 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
             }
         }
         else if (id == ID_BTN_START) {
-            char log_buf[16384] = { 0 };
-            run_battle_session(&g_player, &g_inv, log_buf, sizeof(log_buf));
+            int range = g_player.range > 0 ? g_player.range : 5;
+            int buf_size = range * 512 + 1024;
+            if (buf_size < 16384) buf_size = 16384;
+
+            char* log_buf = (char*)calloc((size_t)buf_size, 1);
+            if (!log_buf) {
+                MessageBoxA(hwnd, "記憶體不足，無法產生戰鬥紀錄！", "錯誤", MB_OK | MB_ICONERROR);
+                break;
+            }
+
+            run_battle_session(&g_player, &g_inv, log_buf, buf_size);
             SetWindowTextA(hEditLog, log_buf);
+            free(log_buf);
+
             UpdateUI();
             if (g_player.is_dead) {
                 MessageBoxA(hwnd, "沒有轉生這東西，請珍惜生命！", "Game Over", MB_OK | MB_ICONWARNING);
@@ -245,7 +261,7 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
         else if (id == ID_COMBO_RANGE && HIWORD(wParam) == CBN_SELCHANGE) {
             int idx = (int)SendMessageA(hComboRange, CB_GETCURSEL, 0, 0);
             if (idx >= 0) {
-                g_player.range = (idx + 1) * 5; // 索引 0→5隻, 1→10隻, 2→15隻...
+                g_player.range = (idx + 1) * 5;
             }
         }
         else if (id == ID_BTN_SELL) {

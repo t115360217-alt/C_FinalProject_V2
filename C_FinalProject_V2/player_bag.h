@@ -12,5 +12,4 @@ bool sell_bag_item(Player* p, Inventory* inv, int bag_index);
 bool swap_equip_with_bag(Player* p, Inventory* inv, int bag_index, int equip_slot);
 int get_heal_cost(const Player* p, bool full_heal);
 
-#endif#pragma once
-
+#endif

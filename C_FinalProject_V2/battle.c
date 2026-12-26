@@ -57,32 +57,74 @@ void run_battle_session(Player* p, Inventory* inv, char* log_buf, int buf_size) 
         snprintf(line, sizeof(line), "--- ¾D¹J %s (HP: %d) ---\r\n", m.name, m.hp);
         append_log(log_buf, buf_size, line);
 
+        int player_hit_rate = 75 + p->stats[4] * 2;
+        if (player_hit_rate > 98) player_hit_rate = 98;
+
+        int monster_hit_rate = p->hit;
+        if (monster_hit_rate < 5) monster_hit_rate = 5;
+        if (monster_hit_rate > 95) monster_hit_rate = 95;
+
+        int monster_spd = f_idx * 3 + rr * 2 + 2;
+        bool player_first = (p->stats[3] >= monster_spd);
+
         // ¾Ô°«°j°é
         while (m.hp > 0 && p->hp > 0) {
-            // ª±®a§ðÀ»
-            if ((rand() % 100) + 1 < 85) {
-                int dmg = p->buff + (p->stats[0] * 10);
-                m.hp -= dmg;
-                if (m.hp < 0) m.hp = 0;
-                snprintf(line, sizeof(line), "§ðÀ»¼Ä¤è¡A³y¦¨ %d ¶Ë®`¡I¼Ä¤è³Ñ¾l %d\r\n", dmg, m.hp);
+            if (player_first) {
+                // ª±®a¥ý§ð
+                if ((rand() % 100) + 1 <= player_hit_rate) {
+                    int dmg = p->buff + (p->stats[0] * 10);
+                    m.hp -= dmg;
+                    if (m.hp < 0) m.hp = 0;
+                    snprintf(line, sizeof(line), "§ðÀ»¼Ä¤è¡A³y¦¨ %d ¶Ë®`¡I¼Ä¤è³Ñ¾l %d\r\n", dmg, m.hp);
+                }
+                else {
+                    snprintf(line, sizeof(line), "ª±®a§ðÀ» MISS!\r\n");
+                }
+                append_log(log_buf, buf_size, line);
+
+                if (m.hp <= 0) break;
+
+                // ©Çª«¤ÏÀ»
+                if ((rand() % 100) + 1 <= monster_hit_rate) {
+                    int dmg = m.atk - (p->stats[2] * 5);
+                    if (dmg < 1) dmg = 1;
+                    p->hp -= dmg;
+                    if (p->hp < 0) p->hp = 0;
+                    snprintf(line, sizeof(line), "¼Ä¤H§ðÀ»³y¦¨ %d ¶Ë®`¡Aª±®a³Ñ¾l %d\r\n", dmg, p->hp);
+                }
+                else {
+                    snprintf(line, sizeof(line), "¼Ä¤H§ðÀ» MISS!\r\n");
+                }
+                append_log(log_buf, buf_size, line);
             }
             else {
-                snprintf(line, sizeof(line), "ª±®a§ðÀ» MISS!\r\n");
-            }
-            append_log(log_buf, buf_size, line);
+                // ©Çª«¥ý§ð
+                if ((rand() % 100) + 1 <= monster_hit_rate) {
+                    int dmg = m.atk - (p->stats[2] * 5);
+                    if (dmg < 1) dmg = 1;
+                    p->hp -= dmg;
+                    if (p->hp < 0) p->hp = 0;
+                    snprintf(line, sizeof(line), "¼Ä¤H¥ý§ð³y¦¨ %d ¶Ë®`¡Aª±®a³Ñ¾l %d\r\n", dmg, p->hp);
+                }
+                else {
+                    snprintf(line, sizeof(line), "¼Ä¤H§ðÀ» MISS!\r\n");
+                }
+                append_log(log_buf, buf_size, line);
 
-            if (m.hp <= 0) break;
+                if (p->hp <= 0) break;
 
-            // ©Çª«§ðÀ»
-            if ((rand() % 100) + 1 < p->hit) {
-                p->hp -= m.atk;
-                if (p->hp < 0) p->hp = 0;
-                snprintf(line, sizeof(line), "¼Ä¤H§ðÀ»¡Aª±®a³Ñ¾l %d\r\n", p->hp);
+                // ª±®a«á¤â
+                if ((rand() % 100) + 1 <= player_hit_rate) {
+                    int dmg = p->buff + (p->stats[0] * 10);
+                    m.hp -= dmg;
+                    if (m.hp < 0) m.hp = 0;
+                    snprintf(line, sizeof(line), "§ðÀ»¼Ä¤è¡A³y¦¨ %d ¶Ë®`¡I¼Ä¤è³Ñ¾l %d\r\n", dmg, m.hp);
+                }
+                else {
+                    snprintf(line, sizeof(line), "ª±®a§ðÀ» MISS!\r\n");
+                }
+                append_log(log_buf, buf_size, line);
             }
-            else {
-                snprintf(line, sizeof(line), "¼Ä¤H§ðÀ» MISS!\r\n");
-            }
-            append_log(log_buf, buf_size, line);
         }
 
         if (p->hp <= 0) {

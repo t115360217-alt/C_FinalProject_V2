@@ -22,9 +22,9 @@ bool save_game(const char* filename, const Player* p, const Inventory* inv) {
     if (!fp) return false;
 
     // 1. 存玩家數值
-    fprintf(fp, "%d %d %d %d %d %d %d %d %d %d\n",
+    fprintf(fp, "%d %d %d %d %d %d %d %d %d %d %d\n",
         p->hp, p->hp_max, p->xp, p->level, p->points, p->money, p->floor,
-        p->heal_bonus, p->buff, p->hit);
+        p->range, p->heal_bonus, p->buff, p->hit);
     for (int i = 0; i < 7; i++) fprintf(fp, "%d ", p->stats[i]);
     fprintf(fp, "\n");
 
@@ -57,12 +57,13 @@ bool load_game(const char* filename, Player* p, Inventory* inv) {
     if (!fp) return false;
 
     // 1. 讀玩家數值
-    if (fscanf(fp, "%d %d %d %d %d %d %d %d %d %d",
+    if (fscanf(fp, "%d %d %d %d %d %d %d %d %d %d %d",
         &p->hp, &p->hp_max, &p->xp, &p->level, &p->points, &p->money, &p->floor,
-        &p->heal_bonus, &p->buff, &p->hit) != 10) {
+        &p->range, &p->heal_bonus, &p->buff, &p->hit) != 11) {
         fclose(fp);
         return false;
     }
+    if (p->range < 5 || p->range > 100) p->range = 5;
     for (int i = 0; i < 7; i++) fscanf(fp, "%d", &p->stats[i]);
     p->is_dead = false;
 
