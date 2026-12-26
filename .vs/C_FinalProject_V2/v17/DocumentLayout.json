@@ -44,7 +44,7 @@
               "RelativeDocumentMoniker": "C_FinalProject_V2\\main.c",
               "ToolTip": "C:\\Users\\997jf\\OneDrive\\Desktop\\C_FinalProject_V2\\C_FinalProject_V2\\main.c",
               "RelativeToolTip": "C_FinalProject_V2\\main.c",
-              "ViewState": "AQIAABsBAAAAAAAAAAAiwCsBAAABAAAA",
+              "ViewState": "AQIAAMoBAAAAAAAAAAAiwNgBAAAAAAAA",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000423|",
               "WhenOpened": "2026-12-26T14:53:03.378Z",
               "EditorCaption": ""
@@ -59,8 +59,7 @@
               "RelativeToolTip": "C_FinalProject_V2\\save_load.c",
               "ViewState": "AQIAAD4AAAAAAAAAAAAiwGUAAAAAAAAA",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000423|",
-              "WhenOpened": "2026-12-26T14:52:57.892Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-12-26T14:52:57.892Z"
             },
             {
               "$type": "Document",
@@ -72,8 +71,7 @@
               "RelativeToolTip": "C_FinalProject_V2\\battle.c",
               "ViewState": "AQIAAHUAAAAAAAAAAAAiwJwAAAAAAAAA",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000423|",
-              "WhenOpened": "2026-12-26T14:52:50.982Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-12-26T14:52:50.982Z"
             },
             {
               "$type": "Document",
@@ -85,8 +83,7 @@
               "RelativeToolTip": "C_FinalProject_V2\\player_bag.h",
               "ViewState": "AQIAAAAAAAAAAAAAAAAAAA8AAAAAAAAA",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000680|",
-              "WhenOpened": "2026-12-26T14:52:11.234Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-12-26T14:52:11.234Z"
             },
             {
               "$type": "Document",
@@ -98,8 +95,7 @@
               "RelativeToolTip": "C_FinalProject_V2\\battle.h",
               "ViewState": "AQIAAAAAAAAAAAAAAAAAAAkAAAAAAAAA",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000680|",
-              "WhenOpened": "2026-12-26T14:51:15.543Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-12-26T14:51:15.543Z"
             }
           ]
         }

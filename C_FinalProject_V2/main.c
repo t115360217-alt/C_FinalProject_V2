@@ -1,4 +1,6 @@
 #include <windows.h>
+#include <commctrl.h>
+#include <mmsystem.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
@@ -7,20 +9,28 @@
 #include "player_bag.h"
 #include "save_load.h"
 
+#ifdef _MSC_VER
+#pragma comment(lib, "winmm.lib")
+#pragma comment(lib, "comctl32.lib")
+#endif
+
 // 元件 ID
-#define ID_BTN_START     101
-#define ID_BTN_HEAL      102
-#define ID_BTN_FLOOR_UP  103
-#define ID_BTN_FLOOR_DN  104
-#define ID_BTN_SAVE      105
-#define ID_BTN_LOAD      106
-#define ID_BTN_STAT_BASE 200 // 200~204 對應 5 項能力加點
+#define ID_BTN_START      101
+#define ID_BTN_HEAL       102
+#define ID_BTN_FLOOR_UP   103
+#define ID_BTN_FLOOR_DN   104
+#define ID_BTN_SAVE       105
+#define ID_BTN_LOAD       106
+#define ID_BTN_STAT_BASE  200 // 200~204 對應 5 項能力加點
 #define ID_BTN_EQUIP_BASE 300 // 300~304 對應 5 個裝備欄
-#define ID_COMBO_RANGE   107   // 刷怪數量下拉選單 ID
-#define ID_BTN_SELL      108
-#define ID_BTN_SWAP      109
-#define ID_COMBO_BAG     110
-#define ID_COMBO_SLOT    111
+#define ID_COMBO_RANGE    107   // 刷怪數量下拉選單 ID
+#define ID_BTN_SELL       108
+#define ID_BTN_SWAP       109
+#define ID_COMBO_BAG      110
+#define ID_COMBO_SLOT     111
+#define ID_BTN_MUSIC      112   // 播放/停止預設音樂
+#define ID_BTN_MUTE       113   // 靜音/取消靜音
+#define ID_SLIDER_VOL     114   // 音量調節滑桿 (0~100)
 
 static Player g_player;
 static Inventory g_inv;
@@ -30,6 +40,110 @@ static HWND hLblStats[5], hBtnEquips[5];
 static HWND hEditLog;
 static HWND hComboRange;       // 下拉選單控制代碼
 static HWND hComboBag, hComboSlot;
+static HWND hBtnMusic, hBtnMute;
+static HWND hSliderVol, hLblVol;
+
+static BOOL g_bgm_opened = FALSE;
+static BOOL g_bgm_playing = FALSE;
+static BOOL g_bgm_muted = FALSE;
+static int g_bgm_volume = 80;   // 0 ~ 100
+
+// 尋找預設音樂檔（優先 bgm.wav，其次 bgm.mp3）
+static BOOL FindDefaultBGM(char* outPath, DWORD outSize) {
+    const char* candidates[] = { "bgm.wav", "bgm.mp3" };
+    for (int i = 0; i < 2; i++) {
+        DWORD attr = GetFileAttributesA(candidates[i]);
+        if (attr != INVALID_FILE_ATTRIBUTES && !(attr & FILE_ATTRIBUTE_DIRECTORY)) {
+            snprintf(outPath, outSize, "%s", candidates[i]);
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
+
+static void UpdateAudioButtons(void) {
+    if (hBtnMusic) {
+        SetWindowTextA(hBtnMusic, g_bgm_playing ? "停止音樂" : "播放音樂");
+    }
+    if (hBtnMute) {
+        SetWindowTextA(hBtnMute, g_bgm_muted ? "取消靜音" : "靜音");
+    }
+    if (hLblVol) {
+        char buf[32];
+        if (g_bgm_muted) {
+            snprintf(buf, sizeof(buf), "音量：靜音");
+        }
+        else {
+            snprintf(buf, sizeof(buf), "音量：%d%%", g_bgm_volume);
+        }
+        SetWindowTextA(hLblVol, buf);
+    }
+}
+
+static void ApplyAudioState(void) {
+    if (!g_bgm_opened) return;
+
+    if (g_bgm_muted) {
+        mciSendStringA("setaudio bgm off", NULL, 0, NULL);
+    }
+    else {
+        mciSendStringA("setaudio bgm on", NULL, 0, NULL);
+        int mci_vol = g_bgm_volume * 10; // 0 ~ 1000
+        if (mci_vol < 0) mci_vol = 0;
+        if (mci_vol > 1000) mci_vol = 1000;
+
+        char cmd[64];
+        snprintf(cmd, sizeof(cmd), "setaudio bgm volume to %d", mci_vol);
+        mciSendStringA(cmd, NULL, 0, NULL);
+    }
+}
+
+static void StopDefaultBGM(void) {
+    if (g_bgm_opened) {
+        mciSendStringA("stop bgm", NULL, 0, NULL);
+        mciSendStringA("close bgm", NULL, 0, NULL);
+        g_bgm_opened = FALSE;
+    }
+    g_bgm_playing = FALSE;
+    UpdateAudioButtons();
+}
+
+static BOOL PlayDefaultBGM(HWND hwnd) {
+    char path[MAX_PATH] = { 0 };
+    if (!FindDefaultBGM(path, sizeof(path))) {
+        MessageBoxA(
+            hwnd,
+            "找不到預設音樂檔（請在程式同層放置 bgm.wav 或 bgm.mp3）。",
+            "音樂提示",
+            MB_OK | MB_ICONINFORMATION
+        );
+        return FALSE;
+    }
+
+    StopDefaultBGM();
+
+    char cmd[MAX_PATH * 2 + 64];
+    snprintf(cmd, sizeof(cmd), "open \"%s\" type mpegvideo alias bgm", path);
+    if (mciSendStringA(cmd, NULL, 0, NULL) != 0) {
+        snprintf(cmd, sizeof(cmd), "open \"%s\" alias bgm", path);
+        if (mciSendStringA(cmd, NULL, 0, NULL) != 0) {
+            MessageBoxA(hwnd, "無法開啟預設音樂檔，請確認檔案格式是否完整。", "錯誤", MB_OK | MB_ICONERROR);
+            return FALSE;
+        }
+    }
+
+    g_bgm_opened = TRUE;
+    ApplyAudioState();
+
+    if (mciSendStringA("play bgm repeat", NULL, 0, NULL) != 0) {
+        StopDefaultBGM();
+        return FALSE;
+    }
+
+    g_bgm_playing = TRUE;
+    UpdateAudioButtons();
+    return TRUE;
+}
 
 // 更新畫面所有文字
 static void UpdateUI(void) {
@@ -90,6 +204,8 @@ static void UpdateUI(void) {
             SendMessageA(hComboBag, CB_SETCURSEL, 0, 0);
         }
     }
+
+    UpdateAudioButtons();
 }
 
 LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
@@ -154,10 +270,30 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
         CreateWindowA("BUTTON", "存檔", WS_VISIBLE | WS_CHILD, 20, 260, 85, 35, hwnd, (HMENU)ID_BTN_SAVE, NULL, NULL);
         CreateWindowA("BUTTON", "讀檔", WS_VISIBLE | WS_CHILD, 120, 260, 85, 35, hwnd, (HMENU)ID_BTN_LOAD, NULL, NULL);
 
+        // 預設音樂 / 靜音按鈕
+        hBtnMusic = CreateWindowA("BUTTON", "播放音樂", WS_VISIBLE | WS_CHILD, 520, 368, 120, 30, hwnd, (HMENU)ID_BTN_MUSIC, NULL, NULL);
+        hBtnMute = CreateWindowA("BUTTON", "靜音", WS_VISIBLE | WS_CHILD, 650, 368, 120, 30, hwnd, (HMENU)ID_BTN_MUTE, NULL, NULL);
+
+        // 音量調節滑桿 + 數值顯示 (0 ~ 100)
+        hSliderVol = CreateWindowExA(
+            0, TRACKBAR_CLASSA, "",
+            WS_VISIBLE | WS_CHILD | TBS_HORZ | TBS_NOTICKS,
+            520, 405, 175, 28,
+            hwnd, (HMENU)ID_SLIDER_VOL, NULL, NULL
+        );
+        SendMessageA(hSliderVol, TBM_SETRANGEMIN, FALSE, 0);
+        SendMessageA(hSliderVol, TBM_SETRANGEMAX, TRUE, 100);
+        SendMessageA(hSliderVol, TBM_SETPOS, TRUE, g_bgm_volume);
+
+        hLblVol = CreateWindowA("STATIC", "音量：80%",
+            WS_VISIBLE | WS_CHILD | SS_CENTERIMAGE,
+            700, 405, 90, 28,
+            hwnd, NULL, NULL, NULL);
+
         // 裝備欄
         CreateWindowA("STATIC", "裝備欄：", WS_VISIBLE | WS_CHILD, 20, 370, 80, 22, hwnd, NULL, NULL, NULL);
         for (int i = 0; i < EQUIP_SLOTS; i++) {
-            hBtnEquips[i] = CreateWindowA("BUTTON", "空", WS_VISIBLE | WS_CHILD | BS_MULTILINE, 20 + i * 150, 400, 135, 65, hwnd, (HMENU)(INT_PTR)(ID_BTN_EQUIP_BASE + i), NULL, NULL);
+            hBtnEquips[i] = CreateWindowA("BUTTON", "空", WS_VISIBLE | WS_CHILD | BS_MULTILINE, 20 + i * 150, 438, 135, 45, hwnd, (HMENU)(INT_PTR)(ID_BTN_EQUIP_BASE + i), NULL, NULL);
         }
 
         // 右側刷怪顯示區
@@ -165,6 +301,28 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
             520, 20, 250, 305, hwnd, NULL, NULL, NULL);
 
         UpdateUI();
+
+        // 若同層已有預設音樂檔，啟動時自動播放（找不到則靜默略過）
+        {
+            char path[MAX_PATH] = { 0 };
+            if (FindDefaultBGM(path, sizeof(path))) {
+                PlayDefaultBGM(hwnd);
+            }
+        }
+        break;
+    }
+    case WM_HSCROLL: {
+        if ((HWND)lParam == hSliderVol) {
+            int vol = (int)SendMessageA(hSliderVol, TBM_GETPOS, 0, 0);
+            if (vol < 0) vol = 0;
+            if (vol > 100) vol = 100;
+            g_bgm_volume = vol;
+            if (g_bgm_volume > 0 && g_bgm_muted) {
+                g_bgm_muted = FALSE;
+            }
+            ApplyAudioState();
+            UpdateAudioButtons();
+        }
         break;
     }
     case WM_COMMAND: {
@@ -258,6 +416,19 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
                 MessageBoxA(hwnd, "找不到存檔檔案！", "錯誤", MB_OK);
             }
         }
+        else if (id == ID_BTN_MUSIC) {
+            if (g_bgm_playing) {
+                StopDefaultBGM();
+            }
+            else {
+                PlayDefaultBGM(hwnd);
+            }
+        }
+        else if (id == ID_BTN_MUTE) {
+            g_bgm_muted = !g_bgm_muted;
+            ApplyAudioState();
+            UpdateAudioButtons();
+        }
         else if (id == ID_COMBO_RANGE && HIWORD(wParam) == CBN_SELCHANGE) {
             int idx = (int)SendMessageA(hComboRange, CB_GETCURSEL, 0, 0);
             if (idx >= 0) {
@@ -291,6 +462,7 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
         break;
     }
     case WM_DESTROY:
+        StopDefaultBGM();
         PostQuitMessage(0);
         break;
     default:
@@ -300,6 +472,9 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
 }
 
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int nCmdShow) {
+    INITCOMMONCONTROLSEX icc = { sizeof(icc), ICC_BAR_CLASSES };
+    InitCommonControlsEx(&icc);
+
     srand((unsigned int)time(NULL));
     init_player(&g_player, &g_inv);
 
@@ -311,7 +486,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
     RegisterClassA(&wc);
 
     HWND hwnd = CreateWindowA("TextRPGClass", "文字爬塔 RPG (C 語言版)", WS_OVERLAPPEDWINDOW | WS_VISIBLE,
-        100, 100, 810, 520, NULL, NULL, hInstance, NULL);
+        100, 100, 810, 540, NULL, NULL, hInstance, NULL);
 
     MSG msg = { 0 };
     while (GetMessage(&msg, NULL, 0, 0)) {
