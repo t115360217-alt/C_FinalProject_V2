@@ -21,12 +21,24 @@
     <ClCompile Include="save_load.c">
       <Filter>來源檔案</Filter>
     </ClCompile>
+    <ClCompile Include="battle.c">
+      <Filter>來源檔案</Filter>
+    </ClCompile>
+    <ClCompile Include="main.c">
+      <Filter>來源檔案</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="player_bag.h">
       <Filter>標頭檔</Filter>
     </ClInclude>
     <ClInclude Include="save_load.h">
+      <Filter>標頭檔</Filter>
+    </ClInclude>
+    <ClInclude Include="battle.h">
+      <Filter>標頭檔</Filter>
+    </ClInclude>
+    <ClInclude Include="game_types.h">
       <Filter>標頭檔</Filter>
     </ClInclude>
   </ItemGroup>

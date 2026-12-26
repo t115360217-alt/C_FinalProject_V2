@@ -1,0 +1,25 @@
+﻿  battle.c
+  main.c
+  player_beg.c
+C:\C_FinalProject_V2\C_FinalProject_V2\C_FinalProject_V2\main.c(38,5): warning C4996: 'sprintf': This function or variable may be unsafe. Consider using sprintf_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+C:\C_FinalProject_V2\C_FinalProject_V2\C_FinalProject_V2\main.c(41,5): warning C4996: 'sprintf': This function or variable may be unsafe. Consider using sprintf_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+C:\C_FinalProject_V2\C_FinalProject_V2\C_FinalProject_V2\main.c(44,5): warning C4996: 'sprintf': This function or variable may be unsafe. Consider using sprintf_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+C:\C_FinalProject_V2\C_FinalProject_V2\C_FinalProject_V2\main.c(47,5): warning C4996: 'sprintf': This function or variable may be unsafe. Consider using sprintf_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+C:\C_FinalProject_V2\C_FinalProject_V2\C_FinalProject_V2\main.c(50,5): warning C4996: 'sprintf': This function or variable may be unsafe. Consider using sprintf_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+C:\C_FinalProject_V2\C_FinalProject_V2\C_FinalProject_V2\main.c(54,9): warning C4996: 'sprintf': This function or variable may be unsafe. Consider using sprintf_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+C:\C_FinalProject_V2\C_FinalProject_V2\C_FinalProject_V2\main.c(60,13): warning C4996: 'sprintf': This function or variable may be unsafe. Consider using sprintf_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+C:\C_FinalProject_V2\C_FinalProject_V2\C_FinalProject_V2\main.c(77,13): warning C4996: 'sprintf': This function or variable may be unsafe. Consider using sprintf_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+C:\C_FinalProject_V2\C_FinalProject_V2\C_FinalProject_V2\main.c(120,13): warning C4996: 'sprintf': This function or variable may be unsafe. Consider using sprintf_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+C:\C_FinalProject_V2\C_FinalProject_V2\C_FinalProject_V2\main.c(141,13): warning C4996: 'sprintf': This function or variable may be unsafe. Consider using sprintf_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+C:\C_FinalProject_V2\C_FinalProject_V2\C_FinalProject_V2\main.c(191,17): warning C4996: 'sprintf': This function or variable may be unsafe. Consider using sprintf_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+C:\C_FinalProject_V2\C_FinalProject_V2\C_FinalProject_V2\main.c(204,21): warning C4996: 'sprintf': This function or variable may be unsafe. Consider using sprintf_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+C:\C_FinalProject_V2\C_FinalProject_V2\C_FinalProject_V2\main.c(210,21): warning C4996: 'sprintf': This function or variable may be unsafe. Consider using sprintf_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+  save_load.c
+C:\C_FinalProject_V2\C_FinalProject_V2\C_FinalProject_V2\save_load.c(60,9): warning C4996: 'fscanf': This function or variable may be unsafe. Consider using fscanf_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+C:\C_FinalProject_V2\C_FinalProject_V2\C_FinalProject_V2\save_load.c(66,33): warning C4996: 'fscanf': This function or variable may be unsafe. Consider using fscanf_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+C:\C_FinalProject_V2\C_FinalProject_V2\C_FinalProject_V2\save_load.c(73,13): warning C4996: 'fscanf': This function or variable may be unsafe. Consider using fscanf_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+C:\C_FinalProject_V2\C_FinalProject_V2\C_FinalProject_V2\save_load.c(75,13): warning C4996: 'fscanf': This function or variable may be unsafe. Consider using fscanf_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+C:\C_FinalProject_V2\C_FinalProject_V2\C_FinalProject_V2\save_load.c(86,9): warning C4996: 'fscanf': This function or variable may be unsafe. Consider using fscanf_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+C:\C_FinalProject_V2\C_FinalProject_V2\C_FinalProject_V2\save_load.c(90,13): warning C4996: 'fscanf': This function or variable may be unsafe. Consider using fscanf_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+  正在產生程式碼...
+  C_FinalProject_V2.vcxproj -> C:\C_FinalProject_V2\C_FinalProject_V2\x64\Debug\C_FinalProject_V2.exe
