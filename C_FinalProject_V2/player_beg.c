@@ -121,3 +121,17 @@ bool swap_equip_with_bag(Player* p, Inventory* inv, int bag_index, int equip_slo
     }
     return true;
 }
+
+int sell_all_bag_items(Player* p, Inventory* inv) {
+    if (inv->bag_count <= 0) return 0;
+
+    int total_price = 0;
+    for (int i = 0; i < inv->bag_count; i++) {
+        Item it = inv->bag_items[i];
+        total_price += it.floor * 150 + it.rarity * 100;
+    }
+
+    p->money += total_price;
+    inv->bag_count = 0;
+    return total_price;
+}

@@ -31,6 +31,7 @@
 #define ID_BTN_MUSIC      112   // 播放/停止預設音樂
 #define ID_BTN_MUTE       113   // 靜音/取消靜音
 #define ID_SLIDER_VOL     114   // 音量調節滑桿 (0~100)
+#define ID_BTN_SELL_ALL   115
 
 static Player g_player;
 static Inventory g_inv;
@@ -245,18 +246,19 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
         SendMessageA(hComboRange, CB_SETCURSEL, 0, 0);
 
         // 背包下拉選單 + 販賣按鈕
-        CreateWindowA("STATIC", "背包：", WS_VISIBLE | WS_CHILD, 20, 340, 50, 22, hwnd, NULL, NULL, NULL);
+        CreateWindowA("STATIC", "背包：", WS_VISIBLE | WS_CHILD, 20, 340, 45, 22, hwnd, NULL, NULL, NULL);
         hComboBag = CreateWindowA("COMBOBOX", "",
             WS_VISIBLE | WS_CHILD | CBS_DROPDOWNLIST | WS_VSCROLL,
-            70, 336, 130, 200,
+            65, 336, 115, 200,
             hwnd, (HMENU)ID_COMBO_BAG, NULL, NULL);
-        CreateWindowA("BUTTON", "販賣", WS_VISIBLE | WS_CHILD, 205, 335, 65, 28, hwnd, (HMENU)ID_BTN_SELL, NULL, NULL);
+        CreateWindowA("BUTTON", "販賣", WS_VISIBLE | WS_CHILD, 185, 335, 50, 28, hwnd, (HMENU)ID_BTN_SELL, NULL, NULL);
+        CreateWindowA("BUTTON", "全賣", WS_VISIBLE | WS_CHILD, 240, 335, 50, 28, hwnd, (HMENU)ID_BTN_SELL_ALL, NULL, NULL);
 
         // 要換下的裝備位子 + 替換裝備按鈕
-        CreateWindowA("STATIC", "替換欄位：", WS_VISIBLE | WS_CHILD, 280, 340, 75, 22, hwnd, NULL, NULL, NULL);
+        CreateWindowA("STATIC", "替換欄位：", WS_VISIBLE | WS_CHILD, 300, 340, 70, 22, hwnd, NULL, NULL, NULL);
         hComboSlot = CreateWindowA("COMBOBOX", "",
             WS_VISIBLE | WS_CHILD | CBS_DROPDOWNLIST,
-            355, 336, 55, 160,
+            370, 336, 45, 160,
             hwnd, (HMENU)ID_COMBO_SLOT, NULL, NULL);
         for (int i = 1; i <= EQUIP_SLOTS; i++) {
             char s[8];
@@ -264,7 +266,7 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
             SendMessageA(hComboSlot, CB_ADDSTRING, 0, (LPARAM)s);
         }
         SendMessageA(hComboSlot, CB_SETCURSEL, 0, 0);
-        CreateWindowA("BUTTON", "替換裝備", WS_VISIBLE | WS_CHILD, 415, 335, 90, 28, hwnd, (HMENU)ID_BTN_SWAP, NULL, NULL);
+        CreateWindowA("BUTTON", "替換裝備", WS_VISIBLE | WS_CHILD, 420, 335, 85, 28, hwnd, (HMENU)ID_BTN_SWAP, NULL, NULL);
 
         // 存檔 / 讀檔按鈕
         CreateWindowA("BUTTON", "存檔", WS_VISIBLE | WS_CHILD, 20, 260, 85, 35, hwnd, (HMENU)ID_BTN_SAVE, NULL, NULL);
@@ -444,6 +446,21 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
                 if (sell_bag_item(&g_player, &g_inv, bag_idx)) {
                     UpdateUI();
                     MessageBoxA(hwnd, "販賣成功，已獲得金錢！", "提示", MB_OK);
+                }
+            }
+        }
+        else if (id == ID_BTN_SELL_ALL) {
+            if (g_inv.bag_count == 0) {
+                MessageBoxA(hwnd, "背包裡沒有東西可以販賣！", "提示", MB_OK);
+            }
+            else {
+                char msg[128];
+                sprintf(msg, "確定要將背包內的 %d 件物品全部出售嗎？", g_inv.bag_count);
+                if (MessageBoxA(hwnd, msg, "一鍵出售", MB_YESNO | MB_ICONQUESTION) == IDYES) {
+                    int earned = sell_all_bag_items(&g_player, &g_inv);
+                    UpdateUI();
+                    sprintf(msg, "一鍵出售完成！共獲得 %d 元。", earned);
+                    MessageBoxA(hwnd, msg, "提示", MB_OK);
                 }
             }
         }
