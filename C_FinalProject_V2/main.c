@@ -255,10 +255,10 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
         CreateWindowA("BUTTON", "全賣", WS_VISIBLE | WS_CHILD, 240, 335, 50, 28, hwnd, (HMENU)ID_BTN_SELL_ALL, NULL, NULL);
 
         // 要換下的裝備位子 + 替換裝備按鈕
-        CreateWindowA("STATIC", "替換欄位：", WS_VISIBLE | WS_CHILD, 300, 340, 70, 22, hwnd, NULL, NULL, NULL);
+        CreateWindowA("STATIC", "替換欄位：", WS_VISIBLE | WS_CHILD, 300, 340, 75, 22, hwnd, NULL, NULL, NULL);
         hComboSlot = CreateWindowA("COMBOBOX", "",
             WS_VISIBLE | WS_CHILD | CBS_DROPDOWNLIST,
-            370, 336, 45, 160,
+            375, 336, 45, 160,
             hwnd, (HMENU)ID_COMBO_SLOT, NULL, NULL);
         for (int i = 1; i <= EQUIP_SLOTS; i++) {
             char s[8];
@@ -266,7 +266,7 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
             SendMessageA(hComboSlot, CB_ADDSTRING, 0, (LPARAM)s);
         }
         SendMessageA(hComboSlot, CB_SETCURSEL, 0, 0);
-        CreateWindowA("BUTTON", "替換裝備", WS_VISIBLE | WS_CHILD, 420, 335, 85, 28, hwnd, (HMENU)ID_BTN_SWAP, NULL, NULL);
+        CreateWindowA("BUTTON", "替換裝備", WS_VISIBLE | WS_CHILD, 425, 335, 85, 28, hwnd, (HMENU)ID_BTN_SWAP, NULL, NULL);
 
         // 存檔 / 讀檔按鈕
         CreateWindowA("BUTTON", "存檔", WS_VISIBLE | WS_CHILD, 20, 260, 85, 35, hwnd, (HMENU)ID_BTN_SAVE, NULL, NULL);
